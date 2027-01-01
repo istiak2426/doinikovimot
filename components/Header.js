@@ -17,12 +17,11 @@ import LanguageSwitcher from './LanguageSwitcher'
 import { supabase } from '@/lib/supabase'
 
 const FALLBACK_CATEGORIES = [
-  { slug: 'opinion', name_bn: 'সম্পাদকীয় ও অভিমত', name_en: 'Editorial & Opinion' },
-  { slug: 'smart-fashion', name_bn: 'স্মার্ট ফ্যাশন', name_en: 'Smart Fashion' },
-  { slug: 'wearables', name_bn: 'ওয়্যারেবলস', name_en: 'Wearables' },
-  { slug: 'techwear', name_bn: 'আরবান টেকওয়্যার', name_en: 'Urban Techwear' },
-  { slug: 'digital-couture', name_bn: 'ডিজিটাল ক্যুট্যুর', name_en: 'Digital Couture' },
-  { slug: 'style-satire', name_bn: 'রসবোধ ও স্যাটায়ার', name_en: 'Culture Satire' },
+  { slug: 'politics', name_bn: 'রাজনীতি', name_en: 'Politics' },
+  { slug: 'economy', name_bn: 'অর্থনীতি', name_en: 'Economy' },
+  { slug: 'entertainment', name_bn: 'বিনোদন', name_en: 'Entertainment' },
+  { slug: 'satire', name_bn: 'রসবোধ', name_en: 'Satire' },
+  { slug: 'opinion', name_bn: 'অভিমত', name_en: 'Opinion' },
 ]
 
 export default function Header({ propLang }) {
@@ -106,15 +105,7 @@ export default function Header({ propLang }) {
                 <span className="text-xl md:text-2xl font-serif font-black tracking-tight text-stone-900 group-hover:text-teal-900 transition">
                   {isBn ? 'দৈনিক অভিমত' : 'Doinik Obhimot'}
                 </span>
-                <span className="text-[10px] font-mono font-bold bg-teal-50 text-teal-800 border border-teal-200/70 px-2 py-0.5 rounded uppercase tracking-wider">
-                  {isBn ? 'সম্পাদকীয় ও স্টাইল' : 'EDITORIAL & STYLE'}
-                </span>
               </div>
-              <span className="text-[10px] md:text-xs text-stone-500 font-medium tracking-tight mt-0.5 font-serif">
-                {isBn
-                  ? 'দৈনিক অভিমত: ফ্যাশন, আধুনিক প্রযুক্তি ও সমকালীন লাইফস্টাইল'
-                  : 'Daily Perspectives on Fashion, Innovation & Modern Lifestyle'}
-              </span>
             </Link>
 
             {/* === Center: Clean Editorial Navigation === */}
@@ -257,7 +248,7 @@ export default function Header({ propLang }) {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={isBn ? 'সম্পাদকীয় অনুসন্ধান করুন…' : 'Search editorials…'}
+                placeholder={isBn ? 'খুঁজুন…' : 'Search…'}
                 className="w-full pl-8 pr-3 py-2 text-xs bg-stone-50 border border-stone-300 rounded-lg outline-none focus:border-teal-800 focus:bg-white"
               />
               <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-stone-400" />
