@@ -2,8 +2,6 @@
 
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
-import { supabase } from '@/lib/supabase'
-import { CURATED_FASHION_ARTICLES } from '@/lib/fashionArticles'
 
 // Simple blogging homepage: latest first, then one section per category.
 // Cards show only title + excerpt + date. No poll, memes or banners.
@@ -79,16 +77,13 @@ export default function Home({ params: { lang } }) {
   useEffect(() => {
     async function fetchArticles() {
       try {
-        const { data, error } = await supabase
-          .from('articles')
-          .select('*')
-          .eq('status', 'published')
-          .order('published_at', { ascending: false })
-          .limit(60)
-        // Real published articles only; curated seed is just an empty-DB fallback.
-        setArticles(!error && data?.length ? data : CURATED_FASHION_ARTICLES)
+        const res = await fetch('/api/articles', { cache: 'no-store' })
+        const json = await res.json()
+        const data = (json.articles || []).filter((a) => a.status === 'published')
+        // Real published articles only. No dummy/seed fallback.
+        setArticles(data)
       } catch {
-        setArticles(CURATED_FASHION_ARTICLES)
+        setArticles([])
       } finally {
         setLoading(false)
       }
