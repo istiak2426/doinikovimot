@@ -6,11 +6,12 @@ import Link from 'next/link'
 // Simple blogging homepage: latest first, then one section per category.
 // Cards show only title + excerpt + date. No poll, memes or banners.
 
-const SECTION_ORDER = ['Politics', 'Economy', 'Entertainment', 'Satire', 'Opinion']
+const SECTION_ORDER = ['Politics', 'Economy', 'Sports', 'Entertainment', 'Satire', 'Opinion']
 
 const CATEGORY_LABELS = {
   Politics: { bn: 'রাজনীতি', en: 'Politics' },
   Economy: { bn: 'অর্থনীতি', en: 'Economy' },
+  Sports: { bn: 'খেলা', en: 'Sports' },
   Entertainment: { bn: 'বিনোদন', en: 'Entertainment' },
   Satire: { bn: 'রসবোধ', en: 'Satire' },
   Opinion: { bn: 'অভিমত', en: 'Opinion' },
@@ -81,7 +82,7 @@ export default function Home({ params: { lang } }) {
         const json = await res.json()
         const data = (json.articles || []).filter((a) => a.status === 'published')
         // Real published articles only. No dummy/seed fallback.
-        setArticles(data)
+        setArticles([...data].sort((a,b)=>(b.is_featured?1:0)-(a.is_featured?1:0) || new Date(b.published_at||b.created_at)-new Date(a.published_at||a.created_at)))
       } catch {
         setArticles([])
       } finally {
