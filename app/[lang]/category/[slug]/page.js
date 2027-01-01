@@ -26,7 +26,7 @@ export default function CategoryPage() {
   const isBn = lang === 'bn'
 
   const [articles, setArticles] = useState([])
-  const [categoryName, setCategoryName] = useState(slug || 'Category')
+  const [categoryName, setCategoryName] = useState(FALLBACK_CATEGORY_MAP[(slug||'').toLowerCase()]?.[lang==='bn'?'bn':'en'] || slug || 'Category')
   const [categoryDesc, setCategoryDesc] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -110,7 +110,7 @@ export default function CategoryPage() {
         <div className="border-b border-stone-200/80 pb-6 space-y-2">
           <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-teal-800">
             <Cpu size={14} />
-            <span>{isBn ? 'সম্পাদকীয় ও বিষয়ভিত্তিক সংকলন' : 'EDITORIAL & TOPIC COLLECTION'}</span>
+            <span>{isBn ? 'বিষয়ভিত্তিক সংবাদ' : 'NEWS BY SECTION'}</span>
           </div>
           <h1 className="text-3xl md:text-4xl font-serif font-black text-stone-900">
             {categoryName}
