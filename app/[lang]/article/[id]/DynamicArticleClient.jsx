@@ -76,6 +76,13 @@ export default function DynamicArticleClient({ initialArticle }) {
   // Reader comments (start empty; only real reader submissions are shown)
   const [comments, setComments] = useState([])
   const [relatedArticles, setRelatedArticles] = useState([])
+  useEffect(() => {
+    if (!article) return
+    fetch('/api/articles').then(r=>r.json()).then(j=>{
+      const all=j.articles||[]
+      setRelatedArticles(all.filter(a=>a.id!==article.id && a.category===article.category).concat(all.filter(a=>a.id!==article.id && a.category!==article.category)).slice(0,3))
+    }).catch(()=>setRelatedArticles([]))
+  }, [article?.id, article?.category])
   const [newCommentName, setNewCommentName] = useState('')
   const [newCommentText, setNewCommentText] = useState('')
 
@@ -260,12 +267,6 @@ export default function DynamicArticleClient({ initialArticle }) {
     ? Math.ceil(content.replace(/<[^>]*>/g, '').split(/\s+/).length / 180)
     : 5
 
-  useEffect(() => {
-    fetch('/api/articles').then(r=>r.json()).then(j=>{
-      const all=j.articles||[]
-      setRelatedArticles(all.filter(a=>a.id!==article.id && a.category===article.category).concat(all.filter(a=>a.id!==article.id && a.category!==article.category)).slice(0,3))
-    }).catch(()=>setRelatedArticles([]))
-  }, [article.id])
 
   const themeClasses = {
     paper: {
