@@ -2,20 +2,15 @@
 
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
+import {
+  DEFAULT_SECTION_ORDER,
+  CATEGORY_LABELS,
+  fetchSectionOrder,
+} from '@/lib/frontpage'
 
 // Simple blogging homepage: latest first, then one section per category.
 // Cards show only title + excerpt + date. No poll, memes or banners.
 
-const SECTION_ORDER = ['Politics', 'Economy', 'Sports', 'Entertainment', 'Satire', 'Opinion']
-
-const CATEGORY_LABELS = {
-  Politics: { bn: 'রাজনীতি', en: 'Politics' },
-  Economy: { bn: 'অর্থনীতি', en: 'Economy' },
-  Sports: { bn: 'খেলা', en: 'Sports' },
-  Entertainment: { bn: 'বিনোদন', en: 'Entertainment' },
-  Satire: { bn: 'রসবোধ', en: 'Satire' },
-  Opinion: { bn: 'অভিমত', en: 'Opinion' },
-}
 
 function formatDate(date, isBn) {
   if (!date) return ''
@@ -73,12 +68,15 @@ function Section({ title, articles, lang, isBn }) {
 export default function Home({ params: { lang } }) {
   const isBn = lang === 'bn'
   const [articles, setArticles] = useState([])
+  const [sectionOrder, setSectionOrder] = useState(DEFAULT_SECTION_ORDER)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     async function fetchArticles() {
       try {
-        const res = await fetch('/api/articles', { cache: 'no-store' })
+        // Saved builder order: /api/settings (all visitors), else localStorage.
+        fetchSectionOrder().then(setSectionOrder)
+        const res = await fetch('/api/articles?limit=60', { cache: 'no-store' })
         const json = await res.json()
         const data = (json.articles || []).filter((a) => a.status === 'published')
         // Real published articles only. No dummy/seed fallback.
@@ -102,8 +100,8 @@ export default function Home({ params: { lang } }) {
       byCategory[cat].push(a)
     })
     const ordered = [
-      ...SECTION_ORDER.filter((c) => byCategory[c]),
-      ...Object.keys(byCategory).filter((c) => !SECTION_ORDER.includes(c)),
+      ...sectionOrder.filter((c) => byCategory[c]),
+      ...Object.keys(byCategory).filter((c) => !sectionOrder.includes(c)),
     ]
     return {
       latest,
@@ -115,7 +113,7 @@ export default function Home({ params: { lang } }) {
         articles: byCategory[cat].slice(0, 5),
       })),
     }
-  }, [articles, isBn])
+  }, [articles, isBn, sectionOrder])
 
   return (
     <div className="bg-[#FAF8F5] min-h-screen text-stone-900">
