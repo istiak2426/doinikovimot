@@ -7,10 +7,10 @@ export const metadata = {
     process.env.NEXT_PUBLIC_BASE_URL || 'https://doinikobhimot.vercel.app'
   ),
   title: {
-    default: 'Doinik Obhimot | দৈনিক অভিমত - ফ্যাশন, প্রযুক্তি ও সমকালীন লাইফস্টাইল',
+    default: 'Doinik Obhimot | দৈনিক অভিমত - রাজনীতি, অর্থনীতি, খেলা ও সমকালীন খবর',
     template: '%s | Doinik Obhimot (দৈনিক অভিমত)',
   },
-  description: 'দৈনিক অভিমত: স্মার্ট ফ্যাশন, ওয়্যারেবল টেকনোলজি, আধুনিক লাইফস্টাইল ও সমকালীন সমাজ ভাবনা — Doinik Obhimot',
+  description: 'দৈনিক অভিমত: রাজনীতি, অর্থনীতি, খেলা ও সমকালীন বাংলাদেশের খবর — Doinik Obhimot',
   openGraph: {
     siteName: 'Doinik Obhimot (দৈনিক অভিমত)',
     type: 'website',

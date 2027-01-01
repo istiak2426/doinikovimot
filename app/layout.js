@@ -7,7 +7,7 @@ const inter = Inter({ subsets: ['latin'] })
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'https://doinikobhimot.vercel.app'),
   title: 'Doinik Obhimot (দৈনিক অভিমত) - ফ্যাশন, আধুনিক প্রযুক্তি ও সমকালীন লাইফস্টাইল',
-  description: 'দৈনিক অভিমত: স্মার্ট ফ্যাশন, ওয়্যারেবল টেকনোলজি, আধুনিক লাইফস্টাইল ও সমকালীন সমাজ ভাবনা — Doinik Obhimot',
+  description: 'দৈনিক অভিমত: রাজনীতি, অর্থনীতি, খেলা ও সমকালীন বাংলাদেশের খবর — Doinik Obhimot',
   robots: {
     index: true,
     follow: true,
