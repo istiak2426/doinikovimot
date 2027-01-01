@@ -43,8 +43,8 @@ export default function AdminDashboard() {
     const { data } = await supabase
       .from('articles')
       .select('*')
-      .order('created_at', { ascending: false })
-      .limit(10)
+      .order('published_at', { ascending: false })
+      .limit(60)
 
     if (data) setArticles(data)
   }
@@ -79,6 +79,21 @@ export default function AdminDashboard() {
     setLoading(false)
   }
 
+  async function updatePlacement(id, fields) {
+    const { error } = await supabase.from('articles').update(fields).eq('id', id)
+    if (!error) setArticles(articles.map((a) => (a.id === id ? { ...a, ...fields } : a)))
+  }
+  async function moveArticle(index, dir) {
+    const other = articles[index + dir]
+    if (!other) return
+    const a = articles[index]
+    await supabase.from('articles').update({ published_at: other.published_at }).eq('id', a.id)
+    await supabase.from('articles').update({ published_at: a.published_at }).eq('id', other.id)
+    const next = [...articles]
+    next[index] = { ...other, published_at: a.published_at }
+    next[index + dir] = { ...a, published_at: other.published_at }
+    setArticles(next)
+  }
   async function deleteArticle(id) {
     if (
       confirm(
@@ -292,7 +307,7 @@ export default function AdminDashboard() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200">
-                {articles.map((article) => (
+                {articles.map((article, index) => (
                   <tr
                     key={article.id}
                     className="hover:bg-gray-50 transition"
@@ -309,7 +324,13 @@ export default function AdminDashboard() {
                       </div>
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-500">
-                      {article.category}
+                      <select value={article.category || 'Opinion'} onChange={(e) => updatePlacement(article.id, { category: e.target.value })} className="border rounded px-2 py-1">
+                        {['Politics','Economy','Sports','Entertainment','Satire','Opinion'].map((c) => <option key={c} value={c}>{c}</option>)}
+                      </select>
+                      <label className="flex items-center gap-1 mt-2 text-xs">
+                        <input type="checkbox" checked={!!article.is_featured} onChange={(e) => updatePlacement(article.id, { is_featured: e.target.checked })} />
+                        {lang === 'bn' ? 'ফিচার্ড' : 'Featured'}
+                      </label>
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-500">
                       {article.views || 0}
@@ -332,7 +353,9 @@ export default function AdminDashboard() {
                       </span>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="flex gap-3">
+                      <div className="flex gap-3 items-center">
+                        <button title="Move up on front page" onClick={() => moveArticle(index, -1)}>↑</button>
+                        <button title="Move down on front page" onClick={() => moveArticle(index, 1)}>↓</button>
                         <Link
                           href={`/${lang}/article/${article.id}`}
                           target="_blank"
