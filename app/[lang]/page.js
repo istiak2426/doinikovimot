@@ -97,8 +97,8 @@ export default function Home({ params: { lang } }) {
   }, [])
 
   const { latest, sections } = useMemo(() => {
-    const latest = articles.slice(0, 6)
-    const rest = articles.slice(6)
+    const latest = articles.slice(0, 1)
+    const rest = articles // sections include every article, incl. the lead
     const byCategory = {}
     rest.forEach((a) => {
       const cat = a.category || 'Opinion'
