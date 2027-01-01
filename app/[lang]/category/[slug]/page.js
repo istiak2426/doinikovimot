@@ -8,19 +8,15 @@ import { Calendar, Sparkles, ArrowUpRight, Cpu, ArrowLeft } from 'lucide-react'
 import { format } from 'date-fns'
 import { bn } from 'date-fns/locale'
 import { supabase } from '@/lib/supabase'
-import { CURATED_FASHION_ARTICLES } from '@/lib/fashionArticles'
 import LoadingSpinner from '@/components/LoadingSpinner'
 
 const FALLBACK_CATEGORY_MAP = {
-  opinion: { bn: 'সম্পাদকীয় ও অভিমত', en: 'Editorial & Opinion', desc_bn: 'দৈনিক অভিমতের সম্পাদকীয় বিশ্লেষণ, কলামিস্টদের দৃষ্টিকোণ ও গভীর মননশীল পাঠ', desc_en: 'Editorial analysis, columnist perspectives, and contemplative essays from Doinik Obhimot.' },
-  'smart-fashion': { bn: 'স্মার্ট ফ্যাশন', en: 'Smart Fashion', desc_bn: 'অপটিক-ফাইবার বুনন, বায়োমেট্রিক ফেব্রিক ও হাই-এন্ড ক্যুট্যুর', desc_en: 'Optic-fiber textiles, biometric fabrics, and high-end couture.' },
-  wearables: { bn: 'ওয়্যারেবলস', en: 'Wearables', desc_bn: 'টাইটানিয়াম স্মার্টওয়াচ, অডিও সানগ্লাস ও সিরামিক স্মার্ট রিং', desc_en: 'Titanium smartwatches, audio eyewear, and ceramic smart rings.' },
-  techwear: { bn: 'আরবান টেকওয়্যার', en: 'Urban Techwear', desc_bn: 'জলরোধী মেমব্রেন, ম্যাগনেটিক ফিডলক ও ট্যাকটিক্যাল স্ট্রিটওয়্যার', desc_en: 'Waterproof membranes, magnetic Fidlock, and tactical street fits.' },
-  'digital-couture': { bn: 'ডিজিটাল ক্যুট্যুর', en: 'Digital Couture', desc_bn: 'এআই ও থ্রিডি জেনারেটিভ ডিজাইন, ভার্চুয়াল অ্যাভাটার ও বর্জ্যহীন ফ্যাশন', desc_en: 'AI generative draping, 3D avatars, and zero-waste virtual runways.' },
-  'style-satire': { bn: 'রসবোধ ও স্যাটায়ার', en: 'Culture Satire', desc_bn: 'গ্যাজেট ও টেক কালচারের মজার বৈপরীত্য, মিমস ও স্যাটায়ার', desc_en: 'Humorous fashion-tech observations, memes, and cultural parodies.' },
-  lifestyle: { bn: 'লাইফস্টাইল', en: 'Lifestyle', desc_bn: 'ডিজিটাল নোম্যাডদের দৈনন্দিন নান্দনিকতা ও পরিমিতিবোধ', desc_en: 'Minimalist aesthetics and mindful tech living for digital nomads.' },
-  fashion: { bn: 'ফ্যাশন', en: 'Fashion', desc_bn: 'আন্তর্জাতিক ফ্যাশন রানওয়ে ও সমকালীন ডিজাইন', desc_en: 'Global runways and contemporary tailored design.' },
-  style: { bn: 'স্টাইল ও সৌন্দর্য', en: 'Style & Beauty', desc_bn: 'গ্রুমিং, এক্সেসরিজ ও পার্সোনাল স্টাইল স্টেটমেন্ট', desc_en: 'Personal styling, grooming, and luxury everyday accessories.' },
+  politics: { bn: 'রাজনীতি', en: 'Politics' },
+  economy: { bn: 'অর্থনীতি', en: 'Economy' },
+  sports: { bn: 'খেলা', en: 'Sports' },
+  entertainment: { bn: 'বিনোদন', en: 'Entertainment' },
+  satire: { bn: 'রসবোধ', en: 'Satire' },
+  opinion: { bn: 'অভিমত', en: 'Opinion' },
 }
 
 export default function CategoryPage() {
@@ -43,60 +39,13 @@ export default function CategoryPage() {
   }, [slug, lang])
 
   async function fetchCategoryArticles() {
-    setLoading(true)
-    setError(null)
-    const lowerSlug = (slug || '').toLowerCase()
-
+    setLoading(true); setError(null)
     try {
-      const { data, error } = await supabase
-        .from('articles')
-        .select('*')
-        .ilike('category', `%${slug}%`)
-        .eq('status', 'published')
-        .order('published_at', { ascending: false })
-
-      const dbArticles = data || []
-
-      // Match curated fashion-tech articles intelligently
-      const matchingCurated = CURATED_FASHION_ARTICLES.filter((a) => {
-        const cat = (a.category || '').toLowerCase()
-        if (lowerSlug.includes('smart') || lowerSlug === 'fashion') return cat.includes('fashion')
-        if (lowerSlug.includes('wearable')) return cat.includes('wearable')
-        if (lowerSlug.includes('techwear')) return cat.includes('techwear')
-        if (lowerSlug.includes('digital') || lowerSlug.includes('couture')) return cat.includes('couture')
-        if (lowerSlug.includes('satire') || lowerSlug.includes('meme')) return cat.includes('satire')
-        if (lowerSlug === 'lifestyle') return true
-        return cat.includes(lowerSlug)
-      })
-
-      const seenIds = new Set(dbArticles.map((a) => a.id))
-      const combined = [...dbArticles]
-      matchingCurated.forEach((a) => {
-        if (!seenIds.has(a.id)) {
-          combined.push(a)
-        }
-      })
-
-      // If nothing in database matches, fall back to matching curated or all curated
-      if (combined.length === 0) {
-        setArticles(matchingCurated.length > 0 ? matchingCurated : CURATED_FASHION_ARTICLES.slice(0, 3))
-      } else {
-        setArticles(combined)
-      }
-    } catch (err) {
-      console.warn('Failed to fetch category articles from DB, using curated:', err)
-      const matching = CURATED_FASHION_ARTICLES.filter((a) => {
-        const cat = (a.category || '').toLowerCase()
-        if (lowerSlug.includes('wearable')) return cat.includes('wearable')
-        if (lowerSlug.includes('techwear')) return cat.includes('techwear')
-        if (lowerSlug.includes('digital') || lowerSlug.includes('couture')) return cat.includes('couture')
-        if (lowerSlug.includes('satire')) return cat.includes('satire')
-        return true
-      })
-      setArticles(matching.length > 0 ? matching : CURATED_FASHION_ARTICLES)
-    } finally {
-      setLoading(false)
-    }
+      const res = await fetch('/api/articles')
+      const json = await res.json()
+      const all = json.articles || []
+      setArticles(all.filter((a) => (a.category || '').toLowerCase() === (slug || '').toLowerCase()))
+    } catch (err) { setArticles([]) } finally { setLoading(false) }
   }
 
   async function fetchCategoryInfo() {
@@ -188,7 +137,7 @@ export default function CategoryPage() {
               >
                 <div className="relative aspect-[16/10] w-full bg-stone-100 overflow-hidden">
                   <Image
-                    src={article.featured_image || '/images/fashiontech/hero.jpg'}
+                    src={article.featured_image || '/images/satire/hero.jpg'}
                     alt={getTitle(article)}
                     fill
                     className="object-cover group-hover:scale-104 transition duration-500"

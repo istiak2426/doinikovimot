@@ -1,5 +1,4 @@
 import { supabase } from '@/lib/supabase'
-import { CURATED_FASHION_ARTICLES } from '@/lib/fashionArticles'
 import DynamicArticleClient from './DynamicArticleClient'
 
 // Default OG image
@@ -91,9 +90,6 @@ export async function generateMetadata({ params }) {
     data = null
   }
 
-  if (!data) {
-    data = CURATED_FASHION_ARTICLES.find((a) => a.id === id || a.slug === id)
-  }
 
   if (!data) {
     return {
@@ -197,9 +193,6 @@ export default async function Page({ params }) {
     data = null
   }
 
-  if (!data) {
-    data = CURATED_FASHION_ARTICLES.find((a) => a.id === id || a.slug === id)
-  }
 
   if (!data) {
     return <NotFoundPage />
@@ -217,11 +210,6 @@ export async function generateStaticParams() {
   const languages = ['en', 'bn']
   const params = []
 
-  for (const fa of CURATED_FASHION_ARTICLES) {
-    for (const lang of languages) {
-      params.push({ lang, id: fa.id })
-    }
-  }
 
   try {
     const { data: articles, error } = await supabase

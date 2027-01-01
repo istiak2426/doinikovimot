@@ -25,7 +25,6 @@ import {
 import { format } from 'date-fns'
 import { bn } from 'date-fns/locale'
 import { supabase } from '@/lib/supabase'
-import { CURATED_FASHION_ARTICLES } from '@/lib/fashionArticles'
 import { FICTITIOUS_EDITORIAL_TEAM, EDITORIAL_CONTACTS } from '@/lib/brandConfig'
 import LoadingSpinner from '@/components/LoadingSpinner'
 
@@ -76,6 +75,7 @@ export default function DynamicArticleClient({ initialArticle }) {
 
   // Reader comments (start empty; only real reader submissions are shown)
   const [comments, setComments] = useState([])
+  const [relatedArticles, setRelatedArticles] = useState([])
   const [newCommentName, setNewCommentName] = useState('')
   const [newCommentText, setNewCommentText] = useState('')
 
@@ -114,15 +114,6 @@ export default function DynamicArticleClient({ initialArticle }) {
   useEffect(() => {
     if (article) return
 
-    const foundCurated = CURATED_FASHION_ARTICLES.find(
-      (a) => a.id === id || a.slug === id
-    )
-    if (foundCurated) {
-      setArticle(foundCurated)
-      setLoading(false)
-      return
-    }
-
     async function fetchDbArticle() {
       setLoading(true)
       try {
@@ -135,10 +126,10 @@ export default function DynamicArticleClient({ initialArticle }) {
           setArticle(data)
           setLikesCount(data.likes || 0)
         } else {
-          setArticle(CURATED_FASHION_ARTICLES[0])
+          setArticle(null)
         }
       } catch {
-        setArticle(CURATED_FASHION_ARTICLES[0])
+        setArticle(null)
       } finally {
         setLoading(false)
       }
@@ -269,9 +260,12 @@ export default function DynamicArticleClient({ initialArticle }) {
     ? Math.ceil(content.replace(/<[^>]*>/g, '').split(/\s+/).length / 180)
     : 5
 
-  const relatedArticles = CURATED_FASHION_ARTICLES.filter(
-    (a) => a.id !== article.id
-  ).slice(0, 3)
+  useEffect(() => {
+    fetch('/api/articles').then(r=>r.json()).then(j=>{
+      const all=j.articles||[]
+      setRelatedArticles(all.filter(a=>a.id!==article.id && a.category===article.category).concat(all.filter(a=>a.id!==article.id && a.category!==article.category)).slice(0,3))
+    }).catch(()=>setRelatedArticles([]))
+  }, [article.id])
 
   const themeClasses = {
     paper: {
