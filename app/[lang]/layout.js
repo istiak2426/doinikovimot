@@ -4,7 +4,7 @@ import GoogleAnalytics from '@/components/GoogleAnalytics'
 
 export const metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'
+    process.env.NEXT_PUBLIC_BASE_URL || 'https://doinikobhimot.vercel.app'
   ),
   title: {
     default: 'Doinik Obhimot | দৈনিক অভিমত - ফ্যাশন, প্রযুক্তি ও সমকালীন লাইফস্টাইল',

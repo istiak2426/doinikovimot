@@ -1,5 +1,5 @@
 export const metadata = {
-  title: "শর্তাবলী - Doinik Obhimot",
+  title: "শর্তাবলী",
   description: "ওয়েবসাইট ব্যবহারের শর্তাবলী",
 }
 

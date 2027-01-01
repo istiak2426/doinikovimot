@@ -59,7 +59,7 @@ export default function DynamicArticleClient({ initialArticle }) {
   const [article, setArticle] = useState(initialArticle || null)
   const [loading, setLoading] = useState(!initialArticle)
   const [liked, setLiked] = useState(false)
-  const [likesCount, setLikesCount] = useState(initialArticle?.likes || 48)
+  const [likesCount, setLikesCount] = useState(initialArticle?.likes || 0)
   const [bookmarked, setBookmarked] = useState(false)
   const [shareOpen, setShareOpen] = useState(false)
   const [readingProgress, setReadingProgress] = useState(0)
@@ -74,27 +74,8 @@ export default function DynamicArticleClient({ initialArticle }) {
   const [isPlayingAudio, setIsPlayingAudio] = useState(false)
   const [audioProgress, setAudioProgress] = useState(0)
 
-  // Reader comments
-  const [comments, setComments] = useState([
-    {
-      id: 1,
-      author: isBn ? 'ফারহানা ইসলাম' : 'Farhana Islam',
-      role: isBn ? 'ডিজাইন গবেষক' : 'Design Researcher',
-      date: isBn ? '২ ঘণ্টা আগে' : '2 hours ago',
-      text: isBn
-        ? 'দৈনিক অভিমতের সম্পাদকীয় বিশ্লেষণটি অসাধারণ হয়েছে। বিশেষ করে প্রযুক্তির অপ্রয়োজনীয় তাড়াহুড়ো বাদ দিয়ে দীর্ঘস্থায়ী নান্দনিকতার ওপর জোর দেওয়াটা বর্তমান সময়ে খুবই দরকারি।'
-        : 'A profound editorial piece. Championing quiet, enduring craft over frantic notification noise resonates deeply with contemporary designers.',
-    },
-    {
-      id: 2,
-      author: isBn ? 'তানভীর মাহমুদ' : 'Tanvir Mahmud',
-      role: isBn ? 'টেক আর্কিটেক্ট' : 'Tech Architect',
-      date: isBn ? '৪ ঘণ্টা আগে' : '4 hours ago',
-      text: isBn
-        ? 'বাংলার জামদানি নকশায় অপটিক্যাল ফাইবারের সংযোজন বিশ্বমঞ্চে আমাদের সংস্কৃতিকে এক অনন্য উচ্চতায় নিয়ে যাবে।'
-        : 'The synthesis of Sonargaon handloom wefts and conductive silk filaments is a masterclass in modern material science.',
-    },
-  ])
+  // Reader comments (start empty; only real reader submissions are shown)
+  const [comments, setComments] = useState([])
   const [newCommentName, setNewCommentName] = useState('')
   const [newCommentText, setNewCommentText] = useState('')
 
@@ -152,7 +133,7 @@ export default function DynamicArticleClient({ initialArticle }) {
           .maybeSingle()
         if (!error && data) {
           setArticle(data)
-          setLikesCount(data.likes || 24)
+          setLikesCount(data.likes || 0)
         } else {
           setArticle(CURATED_FASHION_ARTICLES[0])
         }
@@ -533,7 +514,7 @@ export default function DynamicArticleClient({ initialArticle }) {
                   </span>
                   <span className="flex items-center gap-1">
                     <Eye size={13} />
-                    <span>{article.views?.toLocaleString() || '4,280'} {isBn ? 'বার পঠিত' : 'reads'}</span>
+                    <span>{(article.views || 0).toLocaleString()} {isBn ? 'বার পঠিত' : 'reads'}</span>
                   </span>
                 </div>
               </div>

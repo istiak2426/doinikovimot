@@ -2,7 +2,7 @@ import { Mail, MapPin, Phone, ShieldCheck } from 'lucide-react'
 import { FICTITIOUS_EDITORIAL_TEAM, EDITORIAL_CONTACTS } from '@/lib/brandConfig'
 
 export const metadata = {
-  title: 'Contact · Doinik Obhimot (দৈনিক অভিমত)',
+  title: 'Contact',
   description: 'Connect with the editorial team at Doinik Obhimot',
 }
 

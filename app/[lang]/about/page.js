@@ -2,6 +2,16 @@ import Link from 'next/link'
 import { Cpu, Sparkles, Shirt, Layers, Check } from 'lucide-react'
 import { FICTITIOUS_EDITORIAL_TEAM, EDITORIAL_CONTACTS } from '@/lib/brandConfig'
 
+export function generateMetadata({ params }) {
+  const isBn = !params || params.lang !== 'en'
+  return {
+    title: isBn ? 'আমাদের সম্পর্কে' : 'About Us',
+    description: isBn
+      ? 'Doinik Obhimot (দৈনিক অভিমত) সম্পর্কে জানুন — ফ্যাশন, আধুনিক প্রযুক্তি ও সমকালীন লাইফস্টাইলের দ্বিভাষিক প্রকাশনা।'
+      : 'About Doinik Obhimot — a bilingual publication on fashion, modern technology and contemporary lifestyle.',
+  }
+}
+
 export default function About({ params }) {
   const isBn = !params || params.lang === 'bn'
   const lang = params?.lang || 'bn'

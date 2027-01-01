@@ -2,7 +2,7 @@
 import type { MetadataRoute } from 'next'
 import { supabase } from '@/lib/supabase' // আপনার API route অনুযায়ী ইমপোর্ট
 
-const BASE_URL = 'https://doinikobhimot.vercel.app'
+const BASE_URL = (process.env.NEXT_PUBLIC_BASE_URL || 'https://doinikobhimot.vercel.app').replace(/\/$/, '')
 const LOCALES = ['bn', 'en'] as const
 
 // আপনার সাইটের স্ট্যাটিক পেজগুলো (ছবি থেকে নেওয়া)
@@ -14,8 +14,7 @@ const STATIC_PAGES = [
   { path: 'editorial-policy', priority: 0.3, freq: 'yearly' },
   { path: 'privacy-policy', priority: 0.3, freq: 'yearly' },
   { path: 'terms', priority: 0.3, freq: 'yearly' },
-  { path: 'latest', priority: 0.8, freq: 'daily' },
-  { path: 'satire', priority: 0.7, freq: 'weekly' },
+  { path: 'editorial', priority: 0.5, freq: 'monthly' },
 ] as const
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -44,7 +43,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // ২. আর্টিকেল থেকে ইউনিক ক্যাটাগরি বের করুন
   // ─────────────────────────────────────────────
   const categories = Array.from(
-    new Set(articles.map((a) => a.category).filter(Boolean))
+    new Set(
+      articles
+        .map((a) =>
+          String(a.category || '')
+            .trim()
+            .toLowerCase()
+            .replace(/\s+/g, '-')
+            .replace(/[^a-z0-9-]/g, '')
+        )
+        .filter(Boolean)
+    )
   )
 
   // ─────────────────────────────────────────────
@@ -76,7 +85,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       if (!article.slug) continue
 
       urls.push({
-        url: `${BASE_URL}/${lang}/article/${article.slug}`,
+        url: `${BASE_URL}/${lang}/article/${encodeURIComponent(article.slug)}`,
         lastModified: article.updated_at
           ? new Date(article.updated_at)
           : article.published_at
